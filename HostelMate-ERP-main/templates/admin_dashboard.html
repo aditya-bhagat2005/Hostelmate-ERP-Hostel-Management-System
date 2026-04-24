@@ -1,0 +1,153 @@
+{% extends "dashboard_base.html" %}
+
+{% block title %}Admin Overview{% endblock %}
+{% block header %}Daily Operations{% endblock %}
+
+{% block content %}
+<style>
+    .widget-gradient-1 { background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%); color: white; }
+    .widget-gradient-2 { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; }
+    .widget-gradient-3 { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; }
+    .widget-gradient-4 { background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%); color: white; }
+    .widget-icon { font-size: 3rem; opacity: 0.15; position: absolute; right: -10px; bottom: -10px; transition: 0.3s; }
+    .card:hover .widget-icon { transform: scale(1.1) translate(-5px, -5px); opacity: 0.25; }
+</style>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card h-100 border-0 shadow-sm widget-gradient-1 position-relative overflow-hidden">
+            <div class="card-body p-4">
+                <i class="fas fa-users widget-icon"></i>
+                <div class="text-white-50 text-small fw-bold text-uppercase mb-1">Total Students</div>
+                <div class="fw-bold display-6">{{ stats.total_students }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card h-100 border-0 shadow-sm widget-gradient-2 position-relative overflow-hidden">
+            <div class="card-body p-4">
+                <i class="fas fa-check-circle widget-icon"></i>
+                <div class="text-white-50 text-small fw-bold text-uppercase mb-1">Present Today</div>
+                <div class="fw-bold display-6">{{ stats.present_today }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card h-100 border-0 shadow-sm widget-gradient-3 position-relative overflow-hidden">
+            <div class="card-body p-4">
+                <i class="fas fa-id-badge widget-icon"></i>
+                <div class="text-white-50 text-small fw-bold text-uppercase mb-1">Active Visitors</div>
+                <div class="fw-bold display-6">{{ active_visitors|length }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card h-100 border-0 shadow-sm widget-gradient-4 position-relative overflow-hidden">
+            <div class="card-body p-4">
+                <i class="fas fa-calendar-day widget-icon"></i>
+                <div class="text-white-50 text-small fw-bold text-uppercase mb-1">Today's Date</div>
+                <div class="fw-bold fs-5 mt-2">{{ today_date }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center py-3 border-bottom">
+                <span class="small fw-bold text-uppercase text-dark"><i class="fas fa-clipboard-list text-primary me-2"></i>Attendance Register</span>
+                <div class="input-group input-group-sm" style="width: 250px;">
+                    <span class="input-group-text bg-light border-end-0"><i class="fas fa-search text-muted"></i></span>
+                    <input type="text" id="search" class="form-control bg-light border-start-0" placeholder="Search students..." onkeyup="filter()">
+                </div>
+            </div>
+            <form action="/mark_attendance" method="post">
+                <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                    <table class="table table-hover align-middle mb-0" id="attTable">
+                        <thead class="bg-light text-muted small text-uppercase sticky-top">
+                            <tr><th class="ps-4 py-3 border-0">Student</th><th class="py-3 border-0">Room</th><th class="py-3 border-0 text-end pe-4">Status</th></tr>
+                        </thead>
+                        <tbody class="border-top-0">
+                            {% for s in all_students %}
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center">
+                                        <img src="{{ url_for('static', filename='uploads/' + (s.profile_pic if s.profile_pic else 'default.png')) }}" width="40" height="40" class="rounded-circle me-3 shadow-sm" style="object-fit: cover;">
+                                        <div>
+                                            <div class="fw-bold text-dark name">{{ s.full_name if s.full_name else s.username.split('@')[0] }}</div>
+                                            <div class="text-muted" style="font-size: 12px;">{{ s.username }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><span class="badge bg-light text-dark border px-3 py-2 rounded-pill">{{ s.room_number }}</span></td>
+                                <td class="text-end pe-4">
+                                    <div class="btn-group btn-group-sm shadow-sm rounded-pill">
+                                        <input type="radio" class="btn-check" name="attendance_{{ s.id }}" id="p{{ s.id }}" value="Present" checked>
+                                        <label class="btn btn-outline-success px-4 rounded-start-pill fw-bold" for="p{{ s.id }}">P</label>
+                                        <input type="radio" class="btn-check" name="attendance_{{ s.id }}" id="a{{ s.id }}" value="Absent">
+                                        <label class="btn btn-outline-danger px-4 rounded-end-pill fw-bold" for="a{{ s.id }}">A</label>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer bg-white p-3 border-top text-end">
+                    <button class="btn btn-primary px-5 fw-bold shadow-sm rounded-pill">Save Attendance</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-header bg-white py-3 border-bottom"><span class="small fw-bold text-uppercase text-dark"><i class="fas fa-walking text-warning me-2"></i>Visitor Entry</span></div>
+            <div class="card-body p-4">
+                <form action="/add_visitor" method="post" class="mb-4 bg-light p-3 rounded-4 border">
+                    <div class="d-flex gap-3 mb-3">
+                        <div class="form-check"><input class="form-check-input" type="radio" name="visit_type" id="tStud" value="student" checked onclick="toggleV()"><label class="form-check-label small fw-bold" for="tStud">Student</label></div>
+                        <div class="form-check"><input class="form-check-input" type="radio" name="visit_type" id="tOff" value="office" onclick="toggleV()"><label class="form-check-label small fw-bold" for="tOff">Office</label></div>
+                    </div>
+                    <input type="text" name="visitor_name" class="form-control form-control-sm mb-2" placeholder="Visitor Name" required>
+                    <input type="text" name="relation" class="form-control form-control-sm mb-2" placeholder="Relation / Reason" required>
+                    <div id="adminVSelect" class="mb-3">
+                        <select name="student_id" class="form-select form-select-sm">
+                            <option value="" disabled selected>Select Student...</option>
+                            {% for s in all_students %}<option value="{{ s.id }}">{{ s.full_name }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <button class="btn btn-warning w-100 btn-sm fw-bold shadow-sm rounded-pill text-white">Check In Visitor</button>
+                </form>
+                <h6 class="small fw-bold text-muted border-bottom pb-2 mb-0">CURRENTLY ON CAMPUS</h6>
+                <div class="list-group list-group-flush" style="max-height: 200px; overflow-y: auto;">
+                    {% for v in active_visitors %}
+                    <div class="list-group-item px-0 py-3 d-flex justify-content-between align-items-center border-bottom">
+                        <div>
+                            <div class="fw-bold text-dark small">{{ v.visitor_name }}</div>
+                            <div class="text-muted" style="font-size: 11px;">{{ 'Visiting: ' + v.full_name if v.full_name else 'Visiting: OFFICE' }}</div>
+                        </div>
+                        <a href="/checkout_visitor/{{ v.id }}" class="btn btn-outline-danger btn-sm py-0 rounded-pill" style="font-size: 11px;">Exit</a>
+                    </div>
+                    {% else %}<div class="text-center py-4 text-muted small">No active visitors.</div>{% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function filter() { 
+    let f = document.getElementById('search').value.toUpperCase(); 
+    let tr = document.getElementById('attTable').getElementsByTagName('tr'); 
+    for (let i=1; i<tr.length; i++) { 
+        let td=tr[i].getElementsByClassName('name')[0]; 
+        if(td) tr[i].style.display=td.innerText.toUpperCase().indexOf(f)>-1?"":"none"; 
+    } 
+}
+function toggleV() { 
+    document.getElementById('adminVSelect').style.display = document.getElementById('tStud').checked ? "block" : "none"; 
+}
+</script>
+{% endblock %}

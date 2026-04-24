@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{% endblock %} | HostelMate</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            /* Vibrant Modern Colors */
+            --primary: #4338ca; 
+            --primary-light: #e0e7ff;
+            --secondary-accent: #8b5cf6;
+            --text-dark: #0f172a;
+            --text-gray: #64748b;
+            --bg-body: #f8fafc; 
+            --sidebar-width: 260px;
+        }
+        
+        body { 
+            font-family: 'Inter', sans-serif; 
+            /* Subtle gradient background instead of flat gray */
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            color: var(--text-dark); 
+            font-size: 0.875rem; 
+            min-height: 100vh;
+        }
+        
+        /* CLEAN, FLOATING SIDEBAR */
+        .sidebar { 
+            width: var(--sidebar-width); position: fixed; top: 0; left: 0; bottom: 0; 
+            background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);
+            border-right: 1px solid rgba(226, 232, 240, 0.8); 
+            z-index: 1000; padding: 1.5rem 1.25rem; 
+            box-shadow: 4px 0 24px rgba(0,0,0,0.02);
+            /* ADD THIS LINE to allow scrolling inside the sidebar */
+            overflow-y: auto; 
+            overflow-x: hidden;
+        }
+
+        /* Make the sidebar scrollbar look sleek and modern */
+        .sidebar::-webkit-scrollbar { width: 6px; }
+        .sidebar::-webkit-scrollbar-track { background: transparent; }
+        .sidebar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .sidebar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .sidebar-brand { 
+            font-weight: 800; font-size: 1.35rem; color: var(--primary); 
+            margin-bottom: 2rem; display: flex; align-items: center; padding-left: 0.5rem; 
+            letter-spacing: -0.5px;
+        }
+        .sidebar-brand i { 
+            background: linear-gradient(135deg, var(--primary), var(--secondary-accent));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-right: 0.75rem; font-size: 1.6rem; 
+        }
+        
+        /* ANIMATED NAV LINKS */
+        .nav-link { 
+            color: var(--text-gray); font-weight: 500; padding: 0.85rem 1rem; 
+            border-radius: 10px; margin-bottom: 6px; 
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
+            display: flex; align-items: center; 
+        }
+        .nav-link:hover { 
+            background-color: var(--primary-light); color: var(--primary); 
+            transform: translateX(5px); /* Slide right slightly on hover */
+        }
+        .nav-link.active { 
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary-accent) 100%); 
+            color: white; font-weight: 600; 
+            box-shadow: 0 4px 12px rgba(67, 56, 202, 0.25);
+        }
+        .nav-link i { width: 24px; text-align: center; margin-right: 12px; font-size: 1.1rem; transition: 0.3s; }
+        .nav-link.active i { color: white; transform: scale(1.1); }
+        
+        .nav-section { 
+            font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; 
+            color: #94a3b8; font-weight: 700; margin: 1.5rem 0 0.5rem 1rem; 
+        }
+        
+        /* MAIN CONTENT WITH FADE-IN ANIMATION */
+        .main-content { 
+            margin-left: var(--sidebar-width); padding: 2.5rem; 
+            animation: fadeInSlideUp 0.6s ease-out forwards;
+        }
+        
+        @keyframes fadeInSlideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* BEAUTIFUL CARDS WITH HOVER EFFECTS */
+        .card { 
+            background: #ffffff; border: 1px solid rgba(226, 232, 240, 0.8); 
+            border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); 
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+            border-color: var(--primary-light);
+        }
+        .card-header { 
+            background: transparent; border-bottom: 1px solid #f1f5f9; 
+            padding: 1.25rem 1.5rem; font-weight: 600; color: var(--text-dark); 
+        }
+        
+        /* HEADER BAR */
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.5rem; }
+        .page-title { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.025em; margin: 0; color: var(--text-dark); }
+        
+        /* UTILS */
+        .text-small { font-size: 0.75rem; }
+        
+        /* Mobile Adjustments */
+        @media (max-width: 768px) { 
+            .sidebar { display: none; } 
+            .main-content { margin-left: 0; padding: 1.5rem; padding-top: 90px; } 
+        }
+        .mobile-navbar { 
+            display: none; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);
+            padding: 1rem 1.5rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); 
+            position: fixed; top: 0; left: 0; right: 0; z-index: 3000; 
+        }
+        @media (max-width: 768px) { .mobile-navbar { display: flex; align-items: center; justify-content: space-between; } }
+    </style>
+</head>
+<body>
+    <div class="mobile-navbar align-items-center">
+        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="HostelMate" style="height: 55px; width: auto; margin-top: -5px;">
+        <button class="btn btn-light border" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileMenu"><i class="fas fa-bars"></i></button>
+    </div>
+
+    <div class="sidebar d-none d-md-block">
+        <div class="sidebar-brand d-flex justify-content-center w-100 pt-3 pb-3" style="margin-left: -10px;">
+            <img src="{{ url_for('static', filename='img/logo.png') }}" alt="HostelMate" style="width: 210px; height: auto;">
+        </div>
+        <nav class="nav flex-column">
+            <a href="/dashboard" class="nav-link {{ 'active' if request.path == '/dashboard' else '' }}">
+                <i class="fas fa-chart-pie"></i>Overview
+            </a>
+            
+            {% if session['role'] == 'Admin' %}
+        <div class="nav-section">Management</div>
+        <a href="/dashboard" class="nav-link {{ 'active' if request.path == '/dashboard' else '' }}">
+            <i class="fas fa-home"></i> Dashboard
+        </a>
+        <a href="/admissions" class="nav-link {{ 'active' if request.path == '/admissions' else '' }}">
+            <i class="fas fa-user-plus"></i> Admissions
+        </a>
+        <a href="/rooms" class="nav-link {{ 'active' if request.path == '/rooms' else '' }}">
+            <i class="fas fa-bed"></i> Rooms
+        </a>
+        <a href="/students" class="nav-link {{ 'active' if request.path == '/students' else '' }}">
+            <i class="fas fa-users"></i> Students
+        </a>
+        
+        <div class="nav-section">Operations</div>
+        <a href="/admin_services" class="nav-link {{ 'active' if request.path == '/admin_services' else '' }}">
+            <i class="fas fa-briefcase"></i> Ops Hub
+        </a> 
+        <a href="/helpdesk" class="nav-link {{ 'active' if request.path == '/helpdesk' else '' }}">
+            <i class="fas fa-headset"></i> Helpdesk
+        </a>
+        <a href="/analytics" class="nav-link {{ 'active' if request.path == '/analytics' else '' }}">
+            <i class="fas fa-chart-pie"></i> Analytics
+        </a>
+{% endif %}
+
+            {% if session.get('role') == 'Student' %}
+                <div class="nav-section">My Hostel</div>
+                <a href="/student_life" class="nav-link {{ 'active' if request.path == '/student_life' else '' }}"><i class="fas fa-home"></i>Hostel Life</a>
+                <a href="/student_actions" class="nav-link {{ 'active' if request.path == '/student_actions' else '' }}"><i class="fas fa-paper-plane"></i>Action Center</a>
+            {% endif %}
+
+            <div class="mt-auto pt-4 border-top">
+                <a href="/logout" class="nav-link text-danger"><i class="fas fa-sign-out-alt"></i>Sign Out</a>
+            </div>
+        </nav>
+    </div>
+
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="mobileMenu">
+        <div class="offcanvas-header"><h5 class="offcanvas-title fw-bold">Menu</h5><button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button></div>
+        <div class="offcanvas-body">
+            <nav class="nav flex-column">
+                <a href="/dashboard" class="nav-link">Overview</a>
+                {% if session.get('role') == 'Student' %}
+                    <a href="/student_life" class="nav-link">Hostel Life</a>
+                    <a href="/student_actions" class="nav-link">Action Center</a>
+                {% endif %}
+                <a href="/logout" class="nav-link text-danger mt-3">Sign Out</a>
+            </nav>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="top-bar">
+            <div>
+                <h1 class="page-title">{% block header %}Dashboard{% endblock %}</h1>
+                <p class="text-muted m-0 small">{{ today_date }}</p>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                
+                {% if session.get('profile_pic') and session.get('profile_pic') != 'default.png' %}
+                    <img src="{{ url_for('static', filename='uploads/' + session.get('profile_pic')) }}" alt="Profile" class="rounded-circle shadow-sm border border-2 border-white" style="width: 45px; height: 45px; object-fit: cover;">
+                
+                {% elif session.get('role') == 'Student' %}
+                    <div class="rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 45px; height: 45px; background-color: rgba(16, 185, 129, 0.15); color: #10b981;"><i class="fas fa-graduation-cap fa-lg"></i></div>
+                
+                {% elif session.get('role') == 'Security' %}
+                    <div class="rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 45px; height: 45px; background-color: rgba(245, 158, 11, 0.15); color: #f59e0b;"><i class="fas fa-shield-alt fa-lg"></i></div>
+                
+                {% elif session.get('role') == 'Cook' %}
+                    <div class="rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 45px; height: 45px; background-color: rgba(239, 68, 68, 0.15); color: #ef4444;"><i class="fas fa-utensils fa-lg"></i></div>
+                
+                {% else %}
+                    <div class="rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 45px; height: 45px; background-color: rgba(67, 56, 202, 0.15); color: #4338ca;"><i class="fas fa-user-tie fa-lg"></i></div>
+                {% endif %}
+
+                <div class="text-end d-none d-sm-block">
+                    <div class="fw-bold small">{{ session.get('full_name') or session.get('username').split('@')[0] }}</div>
+                    <div class="text-muted text-small">{{ session.get('role') }}</div>
+                </div>
+                
+            </div>
+        </div>
+
+        {% with msgs = get_flashed_messages(with_categories=true) %}
+            {% for cat, msg in msgs %}
+                <div class="alert alert-{{cat}} alert-dismissible fade show shadow-sm border-0 small" role="alert">
+                    {{msg}}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

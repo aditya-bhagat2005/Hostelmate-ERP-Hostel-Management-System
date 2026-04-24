@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Verify OTP | HostelMate</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth_mobile.css') }}">
+    <style>
+        .blob-1 { position: absolute; top: -10%; right: -5%; width: 500px; height: 500px; background: radial-gradient(circle, rgba(245, 158, 11, 0.15) 0%, rgba(255,255,255,0) 70%); border-radius: 50%; z-index: -1; }
+        .form-control { padding: 1rem; text-align: center; font-size: 1.5rem; letter-spacing: 5px; border-radius: 12px; border: 2px solid #e2e8f0; transition: 0.3s; }
+        .form-control:focus { border-color: #f59e0b; box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.1); }
+        .btn-warning { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; border: none; padding: 0.85rem; border-radius: 12px; font-weight: 600; transition: 0.3s; }
+        .btn-warning:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(245, 158, 11, 0.3); color: white;}
+    </style>
+</head>
+<body>
+    <div class="blob-1"></div>
+    <div class="otp-card">
+        <div class="d-flex justify-content-center mb-4">
+            <img src="{{ url_for('static', filename='img/logo.png') }}" alt="HostelMate" style="height: 75px; width: auto; margin-bottom: 10px;">
+        </div>
+
+        <h4 class="fw-bold mb-2"><i class="fas fa-mobile-alt text-warning me-2"></i>Step 2</h4>
+        <p class="text-muted small mb-3">Check your email/phone for the 4-digit code.</p>
+        <div class="alert alert-warning py-2 small fw-bold mb-4 border-0">TEST OTP: {{ session['otp'] }}</div>
+        
+        {% with msgs = get_flashed_messages(with_categories=true) %}{% for cat, msg in msgs %}<div class="alert alert-{{cat}} py-2 small">{{msg}}</div>{% endfor %}{% endwith %}
+        
+        <form action="/verify_otp" method="post">
+            <input type="text" name="otp" class="form-control mb-4 fw-bold" placeholder="••••" maxlength="4" required>
+            <button class="btn btn-warning w-100">Verify Code</button>
+        </form>
+    </div>
+</body>
+</html>

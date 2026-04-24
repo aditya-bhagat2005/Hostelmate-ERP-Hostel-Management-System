@@ -1,0 +1,28 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Secure Checkout{% endblock %}
+{% block header %}Payment Gateway{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4 text-center p-5">
+            <i class="fas fa-university fa-3x text-primary mb-3"></i>
+            <h4 class="fw-bold text-dark">HostelMate Secure Pay</h4>
+            <p class="text-muted mb-4">You are paying ₹{{ amount }} for your hostel dues.</p>
+            
+            <div class="alert alert-info small mb-4">
+                <i class="fas fa-info-circle"></i> This is a simulated payment gateway for demonstration purposes.
+            </div>
+            
+            <form action="/process_mock_payment" method="POST">
+                <input type="hidden" name="due_id" value="{{ due_id }}">
+                <button type="submit" class="btn btn-success btn-lg w-100 fw-bold rounded-pill shadow-sm">
+                    Simulate Payment of ₹{{ amount }}
+                </button>
+            </form>
+            
+            <a href="/student_life" class="text-muted small mt-4 d-block">Cancel Transaction</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

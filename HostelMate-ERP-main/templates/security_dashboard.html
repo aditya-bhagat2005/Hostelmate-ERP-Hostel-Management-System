@@ -1,0 +1,77 @@
+{% extends "dashboard_base.html" %}
+
+{% block title %}Security Console{% endblock %}
+{% block header %}Gate Operations{% endblock %}
+
+{% block content %}
+<style>
+    .widget-gradient-danger { background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%); color: white; }
+    .widget-gradient-warning { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; }
+    .widget-icon { font-size: 3rem; opacity: 0.15; position: absolute; right: -10px; bottom: -10px; transition: 0.3s; }
+</style>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm widget-gradient-danger position-relative overflow-hidden">
+            <div class="card-body p-4">
+                <i class="fas fa-sign-out-alt widget-icon"></i>
+                <div class="text-white-50 text-small fw-bold text-uppercase mb-1">Students Currently Out</div>
+                <div class="fw-bold display-6">{{ stats.total_out }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm widget-gradient-warning position-relative overflow-hidden">
+            <div class="card-body p-4">
+                <i class="fas fa-id-badge widget-icon"></i>
+                <div class="text-white-50 text-small fw-bold text-uppercase mb-1">Active Visitors on Campus</div>
+                <div class="fw-bold display-6">{{ stats.total_visitors }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                <span class="small fw-bold text-uppercase text-dark"><i class="fas fa-clipboard-check text-success me-2"></i>Gate Register</span>
+            </div>
+            <div class="card-body p-4">
+                <form action="/gate_out" method="post" class="row g-3 mb-4 bg-light p-3 rounded-4 border align-items-end">
+                    <div class="col-md-5">
+                        <label class="form-label small fw-bold text-muted">Select Student</label>
+                        <select name="student_id" class="form-select form-select-sm" required>
+                            <option value="" disabled selected>Search Name...</option>
+                            {% for s in all_students %}<option value="{{ s.id }}">{{ s.full_name }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label small fw-bold text-muted">Reason for Exit</label>
+                        <input type="text" name="reason" class="form-control form-control-sm" placeholder="e.g. Market, Home" required>
+                    </div>
+                    <div class="col-md-2">
+                        <button class="btn btn-danger btn-sm w-100 fw-bold shadow-sm rounded-pill">Mark OUT</button>
+                    </div>
+                </form>
+                
+                <h6 class="small fw-bold text-muted border-bottom pb-2 mb-0 mt-4">STUDENTS OUTSIDE</h6>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 small mt-2">
+                        <tbody>
+                            {% for log in students_out %}
+                            <tr>
+                                <td class="fw-bold ps-2">{{ log.full_name }} <br><span class="text-muted fw-normal" style="font-size: 11px;">Room {{ log.room_number }}</span></td>
+                                <td><span class="badge bg-danger bg-opacity-10 text-danger border border-danger">OUT</span></td>
+                                <td>{{ log.reason }}<br><span class="text-muted" style="font-size: 10px;">{{ log.out_time }}</span></td>
+                                <td class="text-end"><a href="/gate_in/{{ log.id }}" class="btn btn-success btn-sm rounded-pill fw-bold shadow-sm px-4">Mark IN</a></td>
+                            </tr>
+                            {% else %}<tr><td colspan="4" class="text-center text-muted py-4">All students are inside the campus.</td></tr>{% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

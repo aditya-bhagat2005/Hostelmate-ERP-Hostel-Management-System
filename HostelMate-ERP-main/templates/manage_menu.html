@@ -1,0 +1,27 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Manage Menu{% endblock %}
+{% block header %}Weekly Mess Roster{% endblock %}
+{% block content %}
+<form action="/manage_menu" method="post">
+    <div class="row g-4">
+        {% for m in menu %}
+        <div class="col-md-4 col-xl-3">
+            <div class="card h-100 border-0 shadow-sm overflow-hidden">
+                <div class="bg-dark text-white text-center py-2 fw-bold">{{ m.day }}</div>
+                <div class="p-3 bg-light">
+                    <label class="small fw-bold text-primary">Breakfast</label>
+                    <input type="text" name="b_{{ m.day }}" class="form-control form-control-sm mb-2" value="{{ m.breakfast }}">
+                    <label class="small fw-bold text-success">Lunch</label>
+                    <input type="text" name="l_{{ m.day }}" class="form-control form-control-sm mb-2" value="{{ m.lunch }}">
+                    <label class="small fw-bold text-warning">Dinner</label>
+                    <input type="text" name="d_{{ m.day }}" class="form-control form-control-sm" value="{{ m.dinner }}">
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="mt-4 text-end">
+        <button type="submit" class="btn btn-success btn-lg px-5 fw-bold shadow-sm"><i class="fas fa-save me-2"></i>Save Roster</button>
+    </div>
+</form>
+{% endblock %}

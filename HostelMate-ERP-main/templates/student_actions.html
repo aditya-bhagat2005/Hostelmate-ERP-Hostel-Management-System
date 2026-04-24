@@ -1,0 +1,149 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Action Center{% endblock %}
+{% block header %}Requests & Services{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-bottom-0 pb-0">
+                <ul class="nav nav-tabs card-header-tabs" id="actionTabs" role="tablist">
+                    <li class="nav-item"><button class="nav-link active small text-uppercase fw-bold" data-bs-toggle="tab" data-bs-target="#gatepass">Gate Pass</button></li>
+                    <li class="nav-item"><button class="nav-link small text-uppercase fw-bold" data-bs-toggle="tab" data-bs-target="#cleaning">Cleaning</button></li>
+                    <li class="nav-item"><button class="nav-link small text-uppercase fw-bold" data-bs-toggle="tab" data-bs-target="#laundry">Laundry</button></li>
+                    <li class="nav-item"><button class="nav-link small text-uppercase fw-bold" data-bs-toggle="tab" data-bs-target="#vehicle">Vehicle</button></li>
+                    <li class="nav-item"><button class="nav-link small text-uppercase fw-bold text-danger" data-bs-toggle="tab" data-bs-target="#complaint">Complaint</button></li>
+                </ul>
+            </div>
+            
+            <div class="card-body p-4">
+                <div class="tab-content">
+                    
+                    <div class="tab-pane fade show active" id="gatepass">
+                        <h6 class="text-muted text-uppercase small fw-bold mb-3"><i class="fas fa-walking me-2"></i>Apply for Leave</h6>
+                        <form action="/submit_form/leave" method="post">
+                            <div class="row g-3 mb-3">
+                                <div class="col-6">
+                                    <label class="small fw-bold text-muted">Leaving On</label>
+                                    <input type="date" name="start_date" class="form-control bg-light" required>
+                                </div>
+                                <div class="col-6">
+                                    <label class="small fw-bold text-muted">Returning</label>
+                                    <input type="date" name="end_date" class="form-control bg-light" required>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="small fw-bold text-muted">Reason</label>
+                                <input type="text" name="reason" class="form-control bg-light" placeholder="e.g. Weekend Home" required>
+                            </div>
+                            <button class="btn btn-primary w-100 fw-bold">Submit Application</button>
+                        </form>
+                    </div>
+
+                    <div class="tab-pane fade" id="cleaning">
+                        <h6 class="text-muted text-uppercase small fw-bold mb-3"><i class="fas fa-broom me-2"></i>Request Room Cleaning</h6>
+                        <form action="/request_cleaning" method="post">
+                            <div class="mb-3">
+                                <label class="small fw-bold text-muted">Select Date</label>
+                                <input type="date" name="date" class="form-control bg-light" required>
+                                <input type="hidden" name="room" value="{{ user.room_id }}">
+                            </div>
+                            <div class="alert alert-light border small text-muted">
+                                <i class="fas fa-info-circle me-1"></i> Housekeeping hours: 10:00 AM - 4:00 PM.
+                            </div>
+                            <button class="btn btn-info text-white w-100 fw-bold">Book Slot</button>
+                        </form>
+                    </div>
+
+                    <div class="tab-pane fade" id="laundry">
+                        <h6 class="text-muted text-uppercase small fw-bold mb-3"><i class="fas fa-tshirt me-2"></i>Log Laundry</h6>
+                        <form action="/log_laundry" method="post">
+                            <div class="mb-3">
+                                <label class="small fw-bold text-muted">Number of Clothes</label>
+                                <input type="number" name="cloth_count" class="form-control bg-light" placeholder="Qty" required>
+                            </div>
+                            <button class="btn btn-secondary w-100 fw-bold">Log for Washing</button>
+                        </form>
+                    </div>
+
+                    <div class="tab-pane fade" id="vehicle">
+                        <h6 class="text-muted text-uppercase small fw-bold mb-3"><i class="fas fa-car me-2"></i>Register Vehicle</h6>
+                        <form action="/register_vehicle" method="post">
+                            <div class="row g-3 mb-3">
+                                <div class="col-6">
+                                    <label class="small fw-bold text-muted">Type</label>
+                                    <select name="type" class="form-select bg-light">
+                                        <option>Bike</option>
+                                        <option>Car</option>
+                                        <option>Bicycle</option>
+                                    </select>
+                                </div>
+                                <div class="col-6">
+                                    <label class="small fw-bold text-muted">Plate Number</label>
+                                    <input type="text" name="plate" class="form-control bg-light" placeholder="MH-31-..." required>
+                                </div>
+                            </div>
+                            <button class="btn btn-dark w-100 fw-bold">Register</button>
+                        </form>
+                    </div>
+
+                    <div class="tab-pane fade" id="complaint">
+                        <h6 class="text-danger text-uppercase small fw-bold mb-3"><i class="fas fa-exclamation-triangle me-2"></i>Report Issue</h6>
+                        <form action="/submit_form/complaint" method="post">
+                            <div class="mb-3">
+                                <textarea name="issue" class="form-control bg-light" rows="3" placeholder="Describe the issue..." required></textarea>
+                            </div>
+                            <button class="btn btn-danger w-100 fw-bold">Report to Warden</button>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-header bg-white fw-bold small text-uppercase text-muted">
+                Recent Activity Log
+            </div>
+            <div class="list-group list-group-flush" style="max-height: 500px; overflow-y: auto;">
+                
+                {% for l in my_leaves %}
+                <div class="list-group-item px-4 py-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="badge bg-primary-light text-primary border">Gate Pass</span>
+                        <span class="text-muted small">{{ l.start_date }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-dark small fw-bold">{{ l.reason }}</span>
+                        <span class="badge bg-{{ 'success' if l.status=='Approved' else 'warning' }} text-dark border">{{ l.status }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+
+                {% for c in my_complaints %}
+                <div class="list-group-item px-4 py-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="badge bg-danger-light text-danger border">Complaint</span>
+                        <span class="text-muted small">{{ c.date_filed }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-dark small fw-bold text-truncate" style="max-width: 150px;">{{ c.issue }}</span>
+                        <span class="badge bg-{{ 'success' if c.status=='Resolved' else 'secondary' }} text-dark border">{{ c.status }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+
+                {% if not my_leaves and not my_complaints %}
+                <div class="text-center py-5 text-muted small">
+                    <i class="fas fa-history fa-2x mb-2 opacity-50"></i>
+                    <p>No recent activity.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

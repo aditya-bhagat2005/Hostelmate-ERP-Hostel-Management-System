@@ -1,0 +1,70 @@
+{% extends "dashboard_base.html" %}
+
+{% block title %}Kitchen Manager{% endblock %}
+{% block header %}Kitchen Operations{% endblock %}
+
+{% block content %}
+<style>
+    .widget-gradient-primary { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; }
+    .widget-gradient-secondary { background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); color: white; }
+    .widget-icon { font-size: 3rem; opacity: 0.15; position: absolute; right: -10px; bottom: -10px; transition: 0.3s; }
+</style>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm widget-gradient-primary position-relative overflow-hidden">
+            <div class="card-body p-4">
+                <i class="fas fa-utensils widget-icon"></i>
+                <div class="text-white-50 text-small fw-bold text-uppercase mb-1">Plates to Cook Today</div>
+                <div class="fw-bold display-6">{{ stats.plates_needed }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm widget-gradient-secondary position-relative overflow-hidden">
+            <div class="card-body p-4">
+                <i class="fas fa-user-slash widget-icon"></i>
+                <div class="text-white-50 text-small fw-bold text-uppercase mb-1">Students on Leave</div>
+                <div class="fw-bold display-6">{{ stats.on_leave }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-header bg-white py-3 border-bottom">
+                <span class="fw-bold text-uppercase text-dark small"><i class="fas fa-edit me-2 text-primary"></i>Update Today's Menu</span>
+                <span class="badge bg-light text-dark border float-end">{{ day }}</span>
+            </div>
+            <div class="card-body p-4">
+                <form action="/update_daily_menu" method="post">
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold text-muted text-uppercase">Breakfast</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"><i class="fas fa-coffee text-muted"></i></span>
+                            <input type="text" name="breakfast" class="form-control bg-light border-start-0" value="{{ menu.breakfast }}" placeholder="e.g. Poha & Tea">
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold text-muted text-uppercase">Lunch</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"><i class="fas fa-hamburger text-muted"></i></span>
+                            <input type="text" name="lunch" class="form-control bg-light border-start-0" value="{{ menu.lunch }}" placeholder="e.g. Rice, Dal, Sabji">
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold text-muted text-uppercase">Dinner</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"><i class="fas fa-cloud-moon text-muted"></i></span>
+                            <input type="text" name="dinner" class="form-control bg-light border-start-0" value="{{ menu.dinner }}" placeholder="e.g. Roti, Paneer, Salad">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary w-100 fw-bold py-2 shadow-sm rounded-pill">Publish Menu Updates</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

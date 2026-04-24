@@ -1,0 +1,144 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Services & Finance{% endblock %}
+{% block header %}Operations Hub{% endblock %}
+
+{% block content %}
+<style>
+    .card-header-gradient-1 { background: linear-gradient(135deg, #f8fafc 0%, #fee2e2 100%); border-bottom: 1px solid #fecaca; }
+    .card-header-gradient-2 { background: linear-gradient(135deg, #f8fafc 0%, #fef3c7 100%); border-bottom: 1px solid #fde68a; }
+</style>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card h-100 border-0 shadow-sm overflow-hidden">
+            <div class="card-header card-header-gradient-1 py-3">
+                <span class="fw-bold text-danger text-uppercase small"><i class="fas fa-file-invoice-dollar me-2"></i>Assign Fees & Fines</span>
+            </div>
+            <div class="card-body p-4">
+                <form action="/add_due" method="post">
+                    <div class="mb-3">
+                        <label class="small text-muted fw-bold">Select Student</label>
+                        <select name="student_id" class="form-select bg-light" required>
+                            <option value="" disabled selected>Search Student...</option>
+                            {% for s in students %}
+                                <option value="{{ s.id }}">{{ s.full_name }} ({{ s.username }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="row g-2 mb-4">
+                        <div class="col-md-5">
+                            <label class="small text-muted fw-bold">Amount (₹)</label>
+                            <input type="number" name="amount" class="form-control bg-light" placeholder="e.g. 1500" required>
+                        </div>
+                        <div class="col-md-7">
+                            <label class="small text-muted fw-bold">Reason for Charge</label>
+                            <input type="text" name="reason" class="form-control bg-light" placeholder="e.g. Late Fine, Room Rent" required>
+                        </div>
+                    </div>
+                    <button class="btn btn-danger w-100 fw-bold py-2 shadow-sm rounded-pill">Assign Charge to Account</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card h-100 border-0 shadow-sm overflow-hidden">
+            <div class="card-header card-header-gradient-2 py-3 d-flex justify-content-between align-items-center">
+                <span class="fw-bold text-warning text-uppercase small"><i class="fas fa-id-card me-2"></i>Staff Management</span>
+                <span class="badge bg-warning text-dark rounded-pill">{{ staff|length }} Active</span>
+            </div>
+            <div class="card-body p-4">
+                <form action="/add_staff" method="post" class="mb-4">
+                    <div class="row g-2">
+                        <div class="col-md-5">
+                            <input type="text" name="full_name" class="form-control form-control-sm bg-light" placeholder="Staff Name" required>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="email" name="email" class="form-control form-control-sm bg-light" placeholder="Email (Username)" required>
+                        </div>
+                        <div class="col-md-3">
+                            <select name="role" class="form-select form-select-sm bg-light" required>
+                                <option value="Security">Guard</option>
+                                <option value="Cook">Cook</option>
+                                <option value="Clerk">Office Clerk</option>
+                                <option value="Cleaner">Cleaner / Housekeeping</option>
+                                <option value="Worker">Maintenance Worker</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn btn-warning w-100 btn-sm mt-2 fw-bold text-dark shadow-sm rounded-pill">Hire Staff Member</button>
+                </form>
+
+                <h6 class="small fw-bold text-muted border-bottom pb-2 mb-0 text-uppercase">Current Staff</h6>
+                <div class="list-group list-group-flush" style="max-height: 150px; overflow-y: auto;">
+                    {% for st in staff %}
+                    <div class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center border-bottom">
+                        <div>
+                            <span class="fw-bold text-dark small">{{ st.full_name }}</span><br>
+                            <span class="text-muted" style="font-size: 11px;">{{ st.username }}</span>
+                        </div>
+                        <span class="badge bg-{{ 'primary' if st.role == 'Security' else 'success' }} bg-opacity-10 text-{{ 'primary' if st.role == 'Security' else 'success' }} border">{{ st.role }}</span>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-2 text-muted small">No staff added.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm overflow-hidden rounded-4">
+    <div class="card-header bg-dark text-white py-3">
+        <span class="fw-bold text-uppercase small"><i class="fas fa-clipboard-list me-2 text-info"></i>Student Service Logs</span>
+    </div>
+    <div class="card-body p-0">
+        <ul class="nav nav-tabs px-3 pt-3 bg-light border-bottom" id="servicesTab" role="tablist">
+            <li class="nav-item"><button class="nav-link active small fw-bold text-uppercase" data-bs-toggle="tab" data-bs-target="#cleanLog">Room Cleaning</button></li>
+            <li class="nav-item"><button class="nav-link small fw-bold text-uppercase" data-bs-toggle="tab" data-bs-target="#laundryLog">Laundry Tracker</button></li>
+            <li class="nav-item"><button class="nav-link small fw-bold text-uppercase" data-bs-toggle="tab" data-bs-target="#vehicleLog">Vehicles</button></li>
+        </ul>
+        
+        <div class="tab-content p-4">
+            <div class="tab-pane fade show active" id="cleanLog">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle small mb-0 text-center">
+                        <thead class="text-muted text-uppercase" style="font-size: 11px;"><tr><th>Date Requested</th><th>Student</th><th>Room</th><th>Status</th></tr></thead>
+                        <tbody>
+                            {% for c in cleaning %}
+                            <tr><td class="fw-bold">{{ c.request_date }}</td><td>{{ c.full_name }}</td><td><span class="badge bg-light text-dark border">Rm {{ c.room_number }}</span></td><td><span class="badge bg-info text-white rounded-pill px-3">{{ c.status }}</span></td></tr>
+                            {% else %}<tr><td colspan="4" class="text-muted py-4">No cleaning requests.</td></tr>{% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="laundryLog">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle small mb-0 text-center">
+                        <thead class="text-muted text-uppercase" style="font-size: 11px;"><tr><th>Date Given</th><th>Student</th><th>Room</th><th>Clothes Count</th><th>Status</th></tr></thead>
+                        <tbody>
+                            {% for l in laundry %}
+                            <tr><td class="fw-bold">{{ l.date_given }}</td><td>{{ l.full_name }}</td><td><span class="badge bg-light text-dark border">Rm {{ l.room_number }}</span></td><td class="fw-bold text-primary">{{ l.cloth_count }} Items</td><td><span class="badge bg-secondary rounded-pill px-3">{{ l.status }}</span></td></tr>
+                            {% else %}<tr><td colspan="5" class="text-muted py-4">No laundry logs found.</td></tr>{% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="vehicleLog">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle small mb-0 text-center">
+                        <thead class="text-muted text-uppercase" style="font-size: 11px;"><tr><th>Type</th><th>Plate Number</th><th>Owner (Student)</th><th>Room</th></tr></thead>
+                        <tbody>
+                            {% for v in vehicles %}
+                            <tr><td><i class="fas fa-{{ 'car' if v.vehicle_type=='Car' else 'motorcycle' if v.vehicle_type=='Bike' else 'bicycle' }} fa-lg text-muted"></i></td><td class="fw-bold text-dark">{{ v.plate_number }}</td><td>{{ v.full_name }}</td><td><span class="badge bg-light text-dark border">Rm {{ v.room_number }}</span></td></tr>
+                            {% else %}<tr><td colspan="4" class="text-muted py-4">No registered vehicles.</td></tr>{% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

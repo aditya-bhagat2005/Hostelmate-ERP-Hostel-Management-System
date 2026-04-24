@@ -1,0 +1,119 @@
+{% extends "dashboard_base.html" %}
+{% block title %}My Student Life{% endblock %}
+{% block header %}My Living Space{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-header bg-white py-3 border-bottom"><span class="fw-bold text-uppercase text-dark small">My Room Details</span></div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-6"><div class="p-3 bg-light rounded text-center"><h6 class="text-muted small fw-bold text-uppercase">Room Number</h6><h2 class="fw-bold text-primary mb-0">{{ room.room_number if room else 'Not Assigned' }}</h2></div></div>
+                    <div class="col-md-6"><div class="p-3 bg-light rounded text-center"><h6 class="text-muted small fw-bold text-uppercase">Room Type</h6><h2 class="fw-bold text-dark mb-0">{{ room.capacity if room else '-' }} Seater</h2></div></div>
+                </div>
+                <h6 class="fw-bold small text-muted text-uppercase mb-3">Roommates</h6>
+                <div class="list-group list-group-flush">
+                    {% for m in roommates %}
+                    <div class="list-group-item px-0 d-flex align-items-center"><div class="bg-secondary bg-opacity-10 rounded-circle p-2 me-3"><i class="fas fa-user text-secondary"></i></div><div class="fw-bold text-dark">{{ m.full_name }}</div></div>
+                    {% else %}<p class="text-muted small">You have no roommates yet.</p>{% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-header bg-white py-3 border-bottom">
+                <span class="fw-bold text-uppercase text-dark small"><i class="fas fa-user-edit me-2"></i>Profile Settings</span>
+            </div>
+            <div class="card-body">
+                
+                <div class="text-center mb-4 pb-3 border-bottom">
+                    <img src="{{ url_for('static', filename='uploads/' + (user.profile_pic if user.profile_pic else 'default.png')) }}" class="rounded-circle border border-3 border-white shadow mb-2" width="90" height="90" style="object-fit: cover;">
+                    <h5 class="fw-bold mb-0 text-dark">{{ user.full_name if user.full_name else 'No Name Set' }}</h5>
+                    <div class="text-muted small">{{ user.username }}</div>
+                </div>
+                
+                <form action="/update_profile" method="post" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Update Photo</label>
+                        <input type="file" name="profile_pic" class="form-control form-control-sm bg-light" accept="image/*">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">My Mobile</label>
+                        <input type="text" name="mobile" class="form-control form-control-sm bg-light" value="{{ user.mobile if user.mobile else '' }}" placeholder="Your Number">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Home Address</label>
+                        <textarea name="address" class="form-control form-control-sm bg-light" rows="2" placeholder="Permanent Address">{{ user.address if user.address else '' }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Parent Name</label>
+                        <input type="text" name="parent_name" class="form-control form-control-sm bg-light" value="{{ user.parent_name if user.parent_name else '' }}" placeholder="Father/Mother Name">
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold text-muted">Parent Contact</label>
+                        <input type="text" name="parent_phone" class="form-control form-control-sm bg-light" value="{{ user.parent_phone if user.parent_phone else '' }}" placeholder="Parent's Number">
+                    </div>
+                    <button class="btn btn-primary w-100 fw-bold shadow-sm rounded-pill">Save Profile</button>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-1">
+    <div class="col-md-6"><div class="card h-100 border-0 shadow-sm"><div class="card-header bg-white py-3"><span class="fw-bold text-uppercase text-dark small">Vehicles</span></div><div class="card-body">{% for v in my_vehicles %}<div class="d-flex justify-content-between border-bottom pb-2 mb-2"><span>{{ v.vehicle_type }}</span><span class="fw-bold">{{ v.plate_number }}</span></div>{% else %}<p class="text-muted small">No vehicles registered.</p>{% endfor %}</div></div></div>
+    <div class="col-md-6"><div class="card h-100 border-0 shadow-sm"><div class="card-header bg-white py-3"><span class="fw-bold text-uppercase text-dark small">Laundry Status</span></div><div class="card-body">{% for l in my_laundry %}<div class="alert alert-info mb-0 small"><i class="fas fa-tshirt me-2"></i>{{ l.cloth_count }} Clothes - <strong>{{ l.status }}</strong> ({{ l.date_given }})</div>{% else %}<p class="text-muted small">No laundry given.</p>{% endfor %}</div></div></div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <span class="fw-bold text-uppercase text-dark small"><i class="fas fa-file-invoice-dollar me-2 text-primary"></i>My Fee Dues</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light text-muted small text-uppercase">
+                            <tr>
+                                <th class="ps-4 py-3">Fee Title</th>
+                                <th class="py-3">Amount</th>
+                                <th class="py-3">Due Date</th>
+                                <th class="pe-4 py-3 text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for due in my_dues %}
+                            <tr>
+                                <td class="ps-4 fw-bold text-dark">{{ due.reason }}</td>
+                                <td>₹{{ due.amount }}</td>
+                                <td>{{ due.date_added }}</td>
+                                <td class="pe-4 text-end">
+                                    {% if due.status == 'Pending' %}
+                                        <form action="/pay_due/{{ due.id }}" method="POST" class="m-0 p-0">
+                                            <button type="submit" class="btn btn-sm btn-primary fw-bold px-3 rounded-pill shadow-sm">
+                                                Pay ₹{{ due.amount }}
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <span class="badge bg-success px-3 py-2 rounded-pill"><i class="fas fa-check-circle me-1"></i> Paid</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center py-4 text-muted small">No pending dues right now.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

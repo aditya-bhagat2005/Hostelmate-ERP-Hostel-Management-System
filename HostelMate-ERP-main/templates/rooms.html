@@ -1,0 +1,55 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Manage Rooms{% endblock %}
+{% block header %}Room Inventory{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card p-4 border-0 shadow-sm border-start border-4 border-primary bg-white rounded-4">
+            <h6 class="fw-bold mb-4 text-primary text-uppercase small"><i class="fas fa-plus-circle me-2"></i>Add New Room</h6>
+            <form action="/rooms" method="post">
+                <div class="mb-3">
+                    <label class="small fw-bold text-muted mb-1">Room Number</label>
+                    <input type="text" name="room_no" class="form-control bg-light border-0 shadow-none py-2" placeholder="e.g., 101, A-202" required>
+                </div>
+                <div class="mb-4">
+                    <label class="small fw-bold text-muted mb-1">Bed Capacity</label>
+                    <input type="number" name="capacity" class="form-control bg-light border-0 shadow-none py-2" placeholder="e.g., 2" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 fw-bold py-2 shadow-sm rounded-pill">Save Room</button>
+            </form>
+        </div>
+    </div>
+    
+    <div class="col-lg-8">
+        <div class="card p-0 overflow-hidden border-0 shadow-sm rounded-4">
+            <div class="card-header bg-dark text-white py-3">
+                <span class="fw-bold text-uppercase small"><i class="fas fa-bed me-2 text-info"></i>Current Inventory</span>
+            </div>
+            <div class="table-responsive" style="max-height: 500px; overflow-y: auto;">
+                <table class="table table-hover m-0 align-middle text-center small">
+                    <thead class="table-light sticky-top text-muted text-uppercase" style="font-size: 11px;">
+                        <tr><th class="py-3">Room Number</th><th>Bed Capacity</th><th>Status</th></tr>
+                    </thead>
+                    <tbody class="border-top-0">
+                        {% for r in rooms %}
+                        <tr>
+                            <td class="fw-bold text-dark py-3">
+                                <div class="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary rounded-circle me-2" style="width: 35px; height: 35px;">
+                                    <i class="fas fa-door-closed"></i>
+                                </div>
+                                Room {{ r.room_number }}
+                            </td>
+                            <td class="fw-bold text-secondary">{{ r.capacity }} Beds</td>
+                            <td><span class="badge bg-success rounded-pill px-3 py-2 shadow-sm"><i class="fas fa-check me-1"></i>Active</span></td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="3" class="text-center py-5 text-muted"><i class="fas fa-bed fa-2x mb-3 opacity-25"></i><br>No rooms added yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
